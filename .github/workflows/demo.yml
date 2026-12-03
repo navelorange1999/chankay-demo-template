@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   demo:
-    uses: navelorange1999/chankay-demo-template/.github/workflows/release.yml@9f7f514ae0dfbfee82c5ba061ae350033a74a665
+    uses: navelorange1999/chankay-demo-template/.github/workflows/release.yml@582ee9ec7b487cacaedba560b4480691e7727f0c
     secrets:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
