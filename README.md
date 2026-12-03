@@ -10,6 +10,12 @@ Use **Use this template** to create an independent, trusted demo repository. The
 4. For a different slug, configure environment variable `DEMO_SLUG` and pass the same `slug` input in the caller workflow. For a different release branch, set `DEMO_RELEASE_BRANCH`, update the caller's push trigger, and restrict the GitHub environment to that branch. Defaults are the repository name and its default branch. The provided push trigger selects `main`. The optional `locale` input accepts `en` (default) and `zh-CN`.
 5. Keep the reusable workflow pinned to a reviewed full commit SHA. The caller grants `contents: read` and `actions: read` and passes the two R2 secret names explicitly under `secrets`. The publishing job selects the caller repository's `release` environment. A push to the selected branch or a manual run on it publishes. A pull request only builds.
 
+## Node dependencies
+
+The static starter builds with Python alone. When adding Node dependencies, put the manifest and lockfile at the repository root. Pin an exact version in `package.json`, for example `"packageManager": "pnpm@11.23.0"`. Use Node.js 22.13 or newer for that version. Enable pnpm with `corepack enable pnpm`, use `pnpm add` for dependencies and commit `pnpm-lock.yaml`. Use `pnpm install --frozen-lockfile` to reproduce the install locally.
+
+The shared build checks the package manager, rejects committed npm and Yarn lockfiles, then installs dependencies once with the pinned pnpm version. In a Node demo, a typical `scripts/build-demo.sh` runs `pnpm run build` after the standard shell preamble. Existing demos adopt this contract by updating their workflow SHA and migrating their build scripts together.
+
 ## Static output
 
 The build runs with Node.js 22, Python 3 and the variables `DEMO_SLUG`, `DEMO_RELEASE` (full commit SHA) and `DEMO_LOCALE`. Write ordinary static files to `dist/`. Include `index.html`, a head marker `<meta name="chankay-shell" content="v1">`, and body containers with `data-shell-slot="header"` and `data-shell-slot="footer"` in that order. Keep application mounts outside these containers. The gateway adds shared shell content on request. Each HTML page has its own shell markers.

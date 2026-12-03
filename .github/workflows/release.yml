@@ -35,6 +35,32 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: Check the demo's package manager
+        shell: bash
+        run: |
+          other_locks=$(git ls-files -- ':(glob)**/package-lock.json' ':(glob)**/npm-shrinkwrap.json' ':(glob)**/yarn.lock')
+          if [[ -n "$other_locks" ]]; then
+            printf 'Use pnpm for demo dependencies. Remove these lockfiles:\n%s\n' "$other_locks" >&2
+            exit 1
+          fi
+          if [[ -f package.json || -f pnpm-lock.yaml ]]; then
+            if [[ ! -f package.json || ! -f pnpm-lock.yaml ]]; then
+              echo "Commit both package.json and pnpm-lock.yaml at the demo root." >&2
+              exit 1
+            fi
+            node --input-type=commonjs <<'NODE'
+          const { packageManager } = require('./package.json');
+          if (!/^pnpm@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+sha(?:224|256|384|512)\.[a-fA-F0-9]+)?$/.test(packageManager)) {
+            console.error('Pin an exact pnpm version in package.json#packageManager.');
+            process.exit(1);
+          }
+          NODE
+          fi
+      - name: Install Node dependencies
+        if: hashFiles('package.json') != ''
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
       - name: Build caller's static demo
         env:
           DEMO_RELEASE: ${{ github.sha }}
